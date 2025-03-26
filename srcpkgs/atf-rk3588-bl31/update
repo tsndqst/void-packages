@@ -1,0 +1,1 @@
+pattern="tags/lts-v\K[\d\.]+"

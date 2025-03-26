@@ -1,0 +1,29 @@
+# Template file for 'atf-rk3588-bl31'
+pkgname=atf-rk3588-bl31
+version=2.14.10
+revision=2
+archs="aarch64*"
+build_helper=qemu
+hostmakedepends="cross-aarch64-none-elf"
+short_desc="ARM Trusted Firmware for Rockchip rk3588 boards (ARMv8, bl31 option)"
+maintainer="Tim Sandquist <tim.sandquist@gmail.com>"
+license="BSD-3-Clause"
+homepage="https://www.trustedfirmware.org/projects/tf-a"
+distfiles=https://github.com/TrustedFirmware-A/trusted-firmware-a/archive/refs/tags/lts-v${version}.tar.gz
+checksum=f5eefb200ba65f6896c2794e78d57d0985ad5c49c91a0e6e1c72e65e05792878
+nostrip=yes
+
+do_build() {
+	unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
+	if [ "$CROSS_BUILD" ]; then
+		export CROSS_COMPILE=${XBPS_CROSS_TRIPLET}-
+		export ARCH=${XBPS_TARGET_MACHINE}
+		export AS=${XBPS_CROSS_TRIPLET}-gcc
+	fi
+	make -d ${makejobs} PLAT=rk3588 bl31
+}
+
+do_install() {
+	vinstall build/rk3588/release/bl31/bl31.elf 0755 usr/lib/trusted-firmware-a/rk3588
+	vlicense docs/license.rst
+}
