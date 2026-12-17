@@ -1,14 +1,14 @@
 --- a/cmd/kubeadm/app/util/initsystem/initsystem_unix.go
 +++ b/cmd/kubeadm/app/util/initsystem/initsystem_unix.go
-@@ -21,6 +21,7 @@ package initsystem
+@@ -21,6 +21,7 @@
  import (
  	"fmt"
- 	"os/exec"
 +	"os"
+ 	"os/exec"
+ 	"slices"
  	"strings"
- )
  
-@@ -146,6 +147,63 @@ func (sysd SystemdInitSystem) ServiceIsActive(service string) bool {
+@@ -169,6 +170,63 @@
  	return false
  }
  
@@ -72,8 +72,8 @@
  // GetInitSystem returns an InitSystem for the current system, or nil
  // if we cannot detect a supported init system.
  // This indicates we will skip init system checks, not an error.
-@@ -159,6 +217,10 @@ func GetInitSystem() (InitSystem, error) {
- 	if err == nil {
+@@ -189,6 +247,10 @@
+ 		}
  		return &OpenRCInitSystem{}, nil
  	}
 +	_, err = exec.LookPath("runit")
@@ -81,5 +81,5 @@
 +		return &RunitInitSystem{}, nil
 +	}
  
- 	return nil, fmt.Errorf("no supported init system detected, skipping checking for services")
+ 	return nil, errors.New("no supported init system detected, skipping checking for services")
  }

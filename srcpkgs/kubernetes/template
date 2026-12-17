@@ -1,6 +1,6 @@
 # Template file for 'kubernetes'
 pkgname=kubernetes
-version=1.37.3
+version=1.38.0
 revision=2
 archs="aarch64* x86_64* ppc64le*"
 build_style=go
@@ -12,7 +12,7 @@ maintainer="Orphaned <orphan@voidlinux.org>"
 license="Apache-2.0"
 homepage="http://kubernetes.io"
 distfiles="https://$go_import_path/archive/v$version.tar.gz"
-checksum=e855a5151a209537df57e10c13eb07ab164e2fc50137a6649e99e5366bc0bb57
+checksum=830b964b2f7a2c940c4f04dca24e15f2b47de40190f76d6a5be0e09dc8f949ac
 system_accounts="kube"
 make_dirs="/var/lib/kubelet 0755 kube kube"
 conf_files="/etc/kubernetes/*"
@@ -24,12 +24,11 @@ do_build() {
 	# "non-static" targets (kubelet) dynamically linked, unlike native
 	# builds. Build them with cgo disabled in all cases.
 	export KUBE_STATIC_OVERRIDES="kubelet"
-	# Build the server and client binaries (plus kubemark, which k8s lists
-	# as a test target) but not the e2e test binaries, which are not
-	# installed and need a target C compiler for cgo. The target lists are
-	# read from the k8s build system.
+	# Build the server and client binaries but not the e2e test binaries,
+	# which are not installed and need a target C compiler for cgo. The
+	# target lists are read from the k8s build system.
 	_targets=$(bash -c 'KUBE_ROOT=.; source hack/lib/init.sh
-		echo "${KUBE_SERVER_TARGETS[@]} ${KUBE_CLIENT_TARGETS[@]} cmd/kubemark"')
+		echo "${KUBE_SERVER_TARGETS[@]} ${KUBE_CLIENT_TARGETS[@]}"')
 	[ -n "$_targets" ] || msg_error "no build targets found\n"
 	# The k8s build system builds for the host platform unless
 	# KUBE_BUILD_PLATFORMS is set.
